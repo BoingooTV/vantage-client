@@ -1,7 +1,7 @@
 {
   "name": "vantage-client",
   "productName": "Vantage Client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Streamer-first Kirka.io client: OBS, Meld Studio, TikTok LIVE Studio, Streamer.bot, Spotify, Discord RPC, webhooks, overlays and max-FPS tuning.",
   "main": "src/main/main.js",
   "author": "Vantage Team",
