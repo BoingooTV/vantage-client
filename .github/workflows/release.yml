@@ -22,8 +22,19 @@ jobs:
       - run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  announce:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  # electron-builder uploads into a draft release; publish it once every OS is attached.
+  publish:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$TAG" --repo "$REPO" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+  announce:
+    needs: publish
     runs-on: ubuntu-latest
     if: ${{ vars.ANNOUNCE_WITH_WEBHOOK == 'true' }}
     steps:
