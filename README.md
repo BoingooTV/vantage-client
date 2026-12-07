@@ -2,6 +2,8 @@
 <h1 align="center">Vantage Client</h1>
 <p align="center"><b>The streamer-first client for Kirka.io</b><br>OBS · Meld Studio · TikTok LIVE Studio · Streamer.bot · Spotify · Discord · max-FPS on desktops and laptops</p>
 
+<p align="center"><a href="https://github.com/BoingooTV/vantage-client/releases/latest"><b>Download</b></a> · <a href="https://discord.gg/upsvyt4NFz"><b>Discord</b></a></p>
+
 <p align="center"><img src="docs/screenshots/menu.png" width="820" alt="Vantage F1 menu"></p>
 
 ---

@@ -8,7 +8,7 @@ module.exports = {
   // Discord Developer Portal -> your application -> "Application ID"
   DISCORD_CLIENT_ID: '1579308116435275941',
   // Permanent invite to the community server
-  DISCORD_INVITE: 'https://discord.gg/YOUR_INVITE',
+  DISCORD_INVITE: 'https://discord.gg/upsvyt4NFz',
   // Spotify apps in development mode only allow allow-listed users, so a public
   // build lets each user paste their own Client ID (Settings -> Integrations).
   SPOTIFY_CLIENT_ID: '',

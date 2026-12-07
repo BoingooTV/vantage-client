@@ -10,25 +10,9 @@ const LIVE = 0xff3b5c;
 const EPH = { flags: MessageFlags.Ephemeral };
 const repoUrl = () => `https://github.com/${env.GITHUB_REPO}`;
 
-const SERVER_LAYOUT = {
-  category: 'VANTAGE CLIENT',
-  channels: [
-    { name: 'announcements', topic: 'Official Vantage news', readOnly: true },
-    { name: 'releases', topic: 'New versions, posted automatically', readOnly: true },
-    { name: 'go-live', topic: 'Vantage streamers going live (auto-posted by the client)', webhook: 'Go-live' },
-    { name: 'clips', topic: 'Clips saved with the clip hotkey', webhook: 'Clips' },
-    { name: 'session-stats', topic: 'Stream recaps', webhook: 'Stats' },
-    { name: 'themes-and-crosshairs', topic: 'Share CSS themes, crosshairs, swapper packs' },
-    { name: 'suggestions', topic: 'Use /suggest' },
-    { name: 'support', topic: 'Use /bug for reports, or ask here' }
-  ],
-  roles: [
-    { name: 'Vantage Streamer', color: 0xff3b5c, hoist: true },
-    { name: 'Update Pings', color: 0x7c5cff },
-    { name: 'Beta Tester', color: 0x22d3a6 },
-    { name: 'Go-live Pings', color: 0xffb547 }
-  ]
-};
+const { ROLES } = require('./layout');
+const { setupServer } = require('./serverSetup');
+const SELF_ROLES = ROLES.filter(r => r.selfAssign).map(r => r.name);
 
 const GUIDES = {
   obs: ['OBS Studio', 'In OBS go to **Tools → WebSocket Server Settings**, turn the server on and copy the password.\nIn Vantage press **F1 → Integrations → OBS**, turn it on and paste the password.\nTurn on **Replay Buffer** (Settings → Output) so the clip key (F6) works.'],
@@ -149,7 +133,7 @@ const commands = [
             new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Download').setURL(`${repoUrl()}/releases/latest`),
             new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('GitHub').setURL(repoUrl())),
           new ActionRowBuilder().addComponents(
-            ...SERVER_LAYOUT.roles.map(r => new ButtonBuilder().setCustomId('role:' + r.name).setLabel(r.name).setStyle(ButtonStyle.Secondary)))
+            ...SELF_ROLES.map(n => new ButtonBuilder().setCustomId('role:' + n).setLabel(n).setStyle(ButtonStyle.Secondary)))
         ]
       });
       await i.reply({ content: 'Panel posted.', ...EPH });
@@ -160,39 +144,14 @@ const commands = [
       .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
     async run(i) {
       await i.deferReply(EPH);
-      const g = i.guild;
-      await g.roles.fetch();
-      const roles = {};
-      for (const r of SERVER_LAYOUT.roles) roles[r.name] = g.roles.cache.find(x => x.name === r.name) || await g.roles.create({ name: r.name, colors: { primaryColor: r.color }, hoist: !!r.hoist, reason: 'Vantage /setup' });
-      await g.channels.fetch();
-      const cat = g.channels.cache.find(c => c.type === ChannelType.GuildCategory && c.name === SERVER_LAYOUT.category)
-        || await g.channels.create({ name: SERVER_LAYOUT.category, type: ChannelType.GuildCategory });
-      const lines = [], ids = {};
-      for (const spec of SERVER_LAYOUT.channels) {
-        let ch = g.channels.cache.find(c => c.name === spec.name && c.parentId === cat.id);
-        if (!ch) {
-          ch = await g.channels.create({
-            name: spec.name, type: ChannelType.GuildText, parent: cat.id, topic: spec.topic,
-            permissionOverwrites: spec.readOnly ? [{ id: g.roles.everyone.id, deny: ['SendMessages'] }, { id: i.client.user.id, allow: ['SendMessages', 'EmbedLinks', 'MentionEveryone'] }] : []
-          });
-        }
-        ids[spec.name] = ch.id;
-        if (spec.webhook) {
-          const hooks = await ch.fetchWebhooks();
-          const hook = hooks.find(h => h.name === `Vantage ${spec.webhook}`) || await ch.createWebhook({ name: `Vantage ${spec.webhook}`, avatar: i.client.user.displayAvatarURL() });
-          lines.push(`**${spec.webhook} webhook** (${ch}):\n||${hook.url}||`);
-        }
-      }
-      await i.editReply({
-        content: [
-          '✅ Channels, roles and webhooks are ready.',
-          ...lines,
-          'Paste the webhook URLs into **Vantage → F1 → Discord**, or pin them for your streamers.',
-          '**For the bot .env:**',
-          '```', `RELEASES_CHANNEL_ID=${ids.releases}`, `SUGGESTIONS_CHANNEL_ID=${ids.suggestions}`, `SUPPORT_CHANNEL_ID=${ids.support}`, '```',
-          'Keep webhook URLs private: anyone holding one can post to that channel.'
-        ].join('\n')
-      });
+      const out = await setupServer(i.guild, () => {});
+      const hooks = Object.entries(out.webhooks).map(([k, u]) => `**${k} webhook**: ||${u}||`);
+      await i.editReply({ content: [
+        '✅ Server is set up: channels, roles, webhooks, posts' + (out.invite ? `, invite ${out.invite}` : '') + '.',
+        ...hooks,
+        'Paste Go-live / Clips / Stats into **Vantage → F1 → Discord**. Keep webhook URLs private.',
+        ...out.warnings.map(w => '⚠️ ' + w)
+      ].join('\n').slice(0, 2000) });
     }
   }
 ];
@@ -224,6 +183,7 @@ async function themePage(page) {
 async function onComponent(i) {
   if (i.isButton() && i.customId.startsWith('role:')) {
     const name = i.customId.slice(5);
+    if (!SELF_ROLES.includes(name)) return i.reply({ content: 'That role is not self-assignable.', ...EPH });
     const role = i.guild.roles.cache.find(r => r.name === name);
     if (!role) return i.reply({ content: 'That role no longer exists.', ...EPH });
     const has = i.member.roles.cache.has(role.id);
@@ -241,4 +201,4 @@ async function onComponent(i) {
   }
 }
 
-module.exports = { commands, onComponent, SERVER_LAYOUT };
+module.exports = { commands, onComponent };

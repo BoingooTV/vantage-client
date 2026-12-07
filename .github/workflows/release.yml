@@ -43,7 +43,12 @@ jobs:
           WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
+          ROLE: ${{ vars.UPDATE_PING_ROLE_ID }}
         run: |
-          jq -n --arg t "$TAG" --arg u "https://github.com/$REPO/releases/tag/$TAG" \
-            '{username:"Vantage Releases", embeds:[{title:("🚀 Vantage Client " + $t + " is out"), url:$u, color:8150271, description:"Running clients update automatically."}]}' \
+          jq -n --arg t "$TAG" --arg u "https://github.com/$REPO/releases/tag/$TAG" --arg r "$ROLE" \
+            '{username:"Vantage Releases",
+              content:(if $r == "" then null else "<@&" + $r + ">" end),
+              allowed_mentions:{roles:(if $r == "" then [] else [$r] end)},
+              embeds:[{title:("🚀 Vantage Client " + $t + " is out"), url:$u, color:8150271,
+                description:"Running clients update themselves. Restart to apply.\nNew here? Use /download in the server."}]}' \
           | curl -sS -H "Content-Type: application/json" -d @- "$WEBHOOK"
