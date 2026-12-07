@@ -1,0 +1,78 @@
+{
+  "name": "vantage-client",
+  "productName": "Vantage Client",
+  "version": "0.1.0",
+  "description": "Streamer-first Kirka.io client: OBS, Meld Studio, TikTok LIVE Studio, Streamer.bot, Spotify, Discord RPC, webhooks, overlays and max-FPS tuning.",
+  "main": "src/main/main.js",
+  "author": "Vantage Team",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --vantage-dev",
+    "check": "node scripts/check.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "release": "electron-builder --publish always"
+  },
+  "build": {
+    "appId": "gg.vantage.client",
+    "productName": "Vantage Client",
+    "artifactName": "Vantage-Client-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "BoingooTV",
+        "repo": "vantage-client"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Vantage Client"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.games",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game",
+      "icon": "build/icon.png"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

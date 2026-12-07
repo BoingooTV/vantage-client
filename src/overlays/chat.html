@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Chat</title><link rel="stylesheet" href="/overlay.css">
+<style>
+body { height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; box-sizing: border-box; }
+.msg { padding: 7px 12px; margin-top: 6px; max-width: 520px; animation: in .3s ease-out; word-wrap: break-word; }
+.msg b { margin-right: 6px; }
+.msg.mod { border-left: 3px solid #22d3a6; }
+@keyframes in { from { opacity: 0; transform: translateX(-12px); } }
+</style></head>
+<body>
+<script src="/overlay.js"></script>
+<script>
+const MAX = Number(Q.get('max') || 12), TTL = Number(Q.get('ttl') || 0) * 1000;
+vantage({ chat: m => {
+  const d = el('div', 'msg glass' + (m.mod ? ' mod' : ''));
+  const n = el('b', null, m.user); n.style.color = /^#[0-9a-f]{3,8}$/i.test(m.color) ? m.color : 'var(--accent)';
+  d.append(n, document.createTextNode(m.text));
+  document.body.append(d);
+  while (document.querySelectorAll('.msg').length > MAX) document.querySelector('.msg').remove();
+  if (TTL) setTimeout(() => d.remove(), TTL);
+}});
+</script></body></html>

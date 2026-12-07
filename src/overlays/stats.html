@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Session stats</title><link rel="stylesheet" href="/overlay.css">
+<style>
+.wrap { display: inline-flex; gap: 6px; padding: 8px; }
+.s { padding: 8px 14px; border-radius: 12px; background: #ffffff0d; display: grid; min-width: 80px; }
+.s small { font-size: .7em; text-transform: uppercase; letter-spacing: .08em; color: #b9b7d6; }
+.s b { font-size: 1.3em; }
+.s.live b { color: var(--live); }
+.bump { animation: bump .5s; } @keyframes bump { 40% { transform: scale(1.25); color: var(--accent); } }
+</style></head>
+<body><div class="wrap glass" id="w"></div>
+<script src="/overlay.js"></script>
+<script>
+let s = null; const prev = {};
+function render() {
+  if (!s) return;
+  const items = [
+    ['live', s.live ? 'LIVE ' + fmt(Date.now() - s.liveSince) : 'Session ' + fmt(Date.now() - s.session.start), s.live],
+    ['Matches', s.session.matches], ['Clips', s.session.clips], [s.counterLabel || 'Counter', s.session.counter]
+  ];
+  const w = document.getElementById('w'); w.replaceChildren();
+  for (const [k, v, live] of items) {
+    const box = el('div', 's' + (live ? ' live' : ''));
+    const val = el('b', prev[k] !== undefined && prev[k] !== v && k !== 'live' ? 'bump' : '', String(v));
+    box.append(el('small', null, k === 'live' ? (s.live ? 'On air' : 'Uptime') : k), val);
+    w.append(box); prev[k] = v;
+  }
+}
+vantage({ state: x => { s = x; render(); } });
+setInterval(render, 1000);
+</script></body></html>

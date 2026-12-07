@@ -1,0 +1,15 @@
+{
+  "name": "vantage-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Discord bot for the Vantage Client community server",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "discord.js": "^14.28.1"
+  }
+}

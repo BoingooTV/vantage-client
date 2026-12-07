@@ -1,0 +1,38 @@
+# Push a tag like v0.2.0 -> builds Windows/macOS/Linux, publishes a GitHub Release
+# (with latest.yml for the auto-updater), then optionally posts to Discord.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npx electron-builder --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  announce:
+    needs: build
+    runs-on: ubuntu-latest
+    if: ${{ vars.ANNOUNCE_WITH_WEBHOOK == 'true' }}
+    steps:
+      - name: Post to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          jq -n --arg t "$TAG" --arg u "https://github.com/$REPO/releases/tag/$TAG" \
+            '{username:"Vantage Releases", embeds:[{title:("🚀 Vantage Client " + $t + " is out"), url:$u, color:8150271, description:"Running clients update automatically."}]}' \
+          | curl -sS -H "Content-Type: application/json" -d @- "$WEBHOOK"

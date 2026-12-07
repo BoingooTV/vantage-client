@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Vantage overlays</title><link rel="stylesheet" href="/overlay.css">
+<style>
+html, body { background: #0b0b14; overflow: auto; }
+main { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+h1 { margin: 0 0 4px; } p { color: #b9b7d6; font-weight: 500; }
+.card { padding: 16px; margin: 14px 0; }
+code { display: block; margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #000; color: #a5f3fc; user-select: all; }
+iframe { width: 100%; height: 130px; border: 1px dashed #ffffff22; border-radius: 10px; background: repeating-conic-gradient(#1a1a2b 0 25%, #12121f 0 50%) 0 0/20px 20px; }
+</style></head>
+<body><main>
+<h1>Vantage overlays</h1>
+<p>Add each URL as a <b>Browser Source</b> in OBS, Meld Studio, TikTok LIVE Studio or Streamlabs. Optional params: <code style="display:inline;padding:2px 6px">?accent=%23ff3b5c&amp;scale=1.5&amp;align=right</code></p>
+<div id="list"></div>
+</main>
+<script>
+const items = [
+  ['live', 'LIVE badge with uptime and match state', 600, 80],
+  ['nowplaying', 'Spotify now playing', 500, 110],
+  ['stats', 'Session stats: uptime, matches, clips, counter', 520, 90],
+  ['alerts', 'Clip / counter pop-ups (center of screen)', 800, 300],
+  ['chat', 'Twitch chat (?max=12&ttl=30)', 400, 600]
+];
+const list = document.getElementById('list');
+for (const [n, d, w, h] of items) {
+  const c = document.createElement('div'); c.className = 'card glass';
+  const url = location.origin + '/overlay/' + n;
+  c.innerHTML = `<b></b><p></p><code></code><iframe></iframe>`;
+  c.querySelector('b').textContent = n; c.querySelector('p').textContent = `${d}. Suggested size ${w}×${h}`;
+  c.querySelector('code').textContent = url; c.querySelector('iframe').src = url;
+  list.append(c);
+}
+</script></body></html>

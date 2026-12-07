@@ -1,0 +1,7 @@
+:root { --accent: #7c5cff; --accent2: #22d3ee; --live: #ff3b5c; --scale: 1; }
+html, body { margin: 0; background: transparent; color: #fff; font: 600 calc(16px * var(--scale)) / 1.35 "Segoe UI", Inter, system-ui, sans-serif; overflow: hidden; }
+body[data-align="right"] .wrap { margin-left: auto; }
+.glass { background: rgba(10, 10, 20, .72); border: 1px solid rgba(255, 255, 255, .08); border-radius: 16px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.muted { color: #b9b7d6; font-weight: 500; }
+.hide { opacity: 0; transform: translateY(10px); }
+.wrap { transition: .4s; }

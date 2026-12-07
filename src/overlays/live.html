@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Live badge</title><link rel="stylesheet" href="/overlay.css">
+<style>
+.wrap { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 var(--live); animation: p 1.6s infinite; }
+@keyframes p { 70% { box-shadow: 0 0 0 10px transparent; } }
+.mode { padding: 2px 8px; border-radius: 8px; background: var(--accent); font-size: .8em; }
+</style></head>
+<body><div class="wrap glass hide" id="w"><span class="dot"></span><b id="t">LIVE</b><span class="mode" id="m"></span></div>
+<script src="/overlay.js"></script>
+<script>
+let s = null;
+function render() {
+  if (!s) return;
+  document.getElementById('w').classList.toggle('hide', !s.live);
+  document.getElementById('t').textContent = 'LIVE ' + fmt(Date.now() - s.liveSince);
+  document.getElementById('m').textContent = s.game.mode === 'match' ? ('In match' + (s.game.region ? ' · ' + s.game.region : '')) : 'In lobby';
+}
+vantage({ state: x => { s = x; render(); } });
+setInterval(render, 1000);
+</script></body></html>
